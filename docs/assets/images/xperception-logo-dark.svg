@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 140" role="img" aria-labelledby="title desc">
+  <title id="title">Xperception logo - dark</title>
+  <desc id="desc">Triple overlapping X mark in red, green, and blue with the Xperception wordmark for dark backgrounds</desc>
+  <g transform="translate(40 16)">
+    <path
+      d="M0 0 L90 90 M90 0 L0 90"
+      fill="none"
+      stroke="#FB7185"
+      stroke-width="12"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      stroke-miterlimit="2"
+      transform="translate(-14 0)"
+    />
+    <path
+      d="M0 0 L90 90 M90 0 L0 90"
+      fill="none"
+      stroke="#60A5FA"
+      stroke-width="12"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      stroke-miterlimit="2"
+      opacity="0.92"
+      transform="translate(0 0)"
+    />
+    <path
+      d="M0 0 L90 90 M90 0 L0 90"
+      fill="none"
+      stroke="#34D399"
+      stroke-width="12"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      stroke-miterlimit="2"
+      opacity="0.92"
+      transform="translate(14 0)"
+    />
+  </g>
+  <text
+    x="190"
+    y="112"
+    font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+    font-size="136"
+    font-weight="700"
+    fill="#E5E7EB"
+    letter-spacing="0.2"
+  >
+    PERCEPTION
+  </text>
+</svg>

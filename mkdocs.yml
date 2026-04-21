@@ -1,0 +1,71 @@
+site_name: Docs
+site_description: Technical documentation for the xPerception platform.
+site_url: https://xperception-ai.github.io/xperception-docs/
+
+docs_dir: docs
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/images/xperception-logo-dark.svg
+  favicon: assets/images/xperception-logo-dark.svg
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.instant
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    scheme: slate
+    primary: black
+    accent: cyan
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/extra.js
+
+nav:
+  - Overview: index.md
+  - Installer:
+      - Hardware specs: installer/hardware_specs.md
+      - Initial installation: installer/install.md
+      - Robot setup: installer/robot_setup.md
+      - Self calibration: installer/self_calibration.md
+      - Skills:
+        - Overview: installer/skills/overview.md
+        - Pick: installer/skills/pick.md
+  - User:
+      - New object: user/object_insert.md

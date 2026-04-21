@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Calibration Pose Generator</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; font-size: 1.2rem; margin-top: 0; }
+        h1 { font-size: 1.8rem; margin-bottom: 20px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #444; }
+        input[type="number"], select, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 0.9rem;}
+        textarea { height: 150px; resize: vertical; }
+        
+        button { background-color: #007bff; color: white; border: none; padding: 10px 20px; font-size: 14px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%;}
+        button:hover { background-color: #0056b3; }
+        
+        #threejs-container { width: 100%; height: 500px; background: #e0e0e0; border-radius: 4px; overflow: hidden; border: 1px solid #ccc; }
+        
+        /* Marker Input Styling */
+        .marker-panel { background: #f8f9fa; border: 1px solid #dee2e6; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+        .marker-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+        .marker-desc { font-size: 0.8rem; color: #6c757d; margin-bottom: 10px; line-height: 1.3; }
+        .xyz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+        .xyz-grid > div { display: flex; flex-direction: column; }
+        .xyz-grid label { font-size: 0.75rem; color: #666; margin-bottom: 2px; }
+        
+        .legend { font-size: 0.85rem; color: #444; background: #fff; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-top: 10px; }
+        .legend-item { display: inline-block; margin-right: 15px; margin-bottom: 5px; }
+        .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+        
+        .config-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app-container">
+    <h1>Robot Workspace Calibration Sampler</h1>
+    
+    <div class="grid">
+        <div>
+            <h2>1. Input Taught Markers</h2>
+            
+            <div class="marker-panel">
+                <div class="marker-title">Top Axis Quarter <span class="dot" style="background: orange;"></span></div>
+                <div class="marker-desc">Represents a point approximately 1/4 down the central vertical axis from the top. Used to establish the height and apex orientation.</div>
+                <div class="xyz-grid">
+                    <div><label>X</label><input type="number" id="taq_x" value="0.5" step="0.01"></div>
+                    <div><label>Y</label><input type="number" id="taq_y" value="0.0" step="0.01"></div>
+                    <div><label>Z</label><input type="number" id="taq_z" value="0.6" step="0.01"></div>
+                </div>
+            </div>
+
+            <div class="marker-panel">
+                <div class="marker-title">Side Edge Mid A <span class="dot" style="background: green;"></span></div>
+                <div class="marker-desc">Midpoint of the first side edge. Helps determine the spread and rotation of the workspace base.</div>
+                <div class="xyz-grid">
+                    <div><label>X</label><input type="number" id="sea_x" value="0.6" step="0.01"></div>
+                    <div><label>Y</label><input type="number" id="sea_y" value="-0.1" step="0.01"></div>
+                    <div><label>Z</label><input type="number" id="sea_z" value="0.35" step="0.01"></div>
+                </div>
+            </div>
+
+            <div class="marker-panel">
+                <div class="marker-title">Side Edge Mid B <span class="dot" style="background: darkgreen;"></span></div>
+                <div class="marker-desc">Midpoint of the adjacent side edge. Together with A, defines the rectangular base.</div>
+                <div class="xyz-grid">
+                    <div><label>X</label><input type="number" id="seb_x" value="0.4" step="0.01"></div>
+                    <div><label>Y</label><input type="number" id="seb_y" value="0.1" step="0.01"></div>
+                    <div><label>Z</label><input type="number" id="seb_z" value="0.35" step="0.01"></div>
+                </div>
+            </div>
+
+            <div class="marker-panel">
+                <div class="marker-title">Base Center <span class="dot" style="background: purple;"></span></div>
+                <div class="marker-desc">The absolute center point of the workspace base floor.</div>
+                <div class="xyz-grid">
+                    <div><label>X</label><input type="number" id="bc_x" value="0.5" step="0.01"></div>
+                    <div><label>Y</label><input type="number" id="bc_y" value="0.0" step="0.01"></div>
+                    <div><label>Z</label><input type="number" id="bc_z" value="0.0" step="0.01"></div>
+                </div>
+            </div>
+
+            <h2>2. Sampler Config</h2>
+            <div class="config-row">
+                <div>
+                    <label>Sample Count</label>
+                    <input type="number" id="sampleCount" value="35">
+                </div>
+                <div>
+                    <label>Random Seed</label>
+                    <input type="number" id="seed" value="7">
+                </div>
+            </div>
+            
+            <h2>3. Export Configuration</h2>
+            <div class="config-row">
+                <div>
+                    <label>Output File Format</label>
+                    <select id="exportFormat" onchange="updateOutputPreview()">
+                        <option value="json">JSON (Raw Objects)</option>
+                        <option value="csv">CSV (Table)</option>
+                        <option value="urscript">Universal Robots (URScript)</option>
+                        <option value="yaml">YAML (ROS Config)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Orientation Format</label>
+                    <select id="orientFormat" onchange="toggleEulerSettings()">
+                        <option value="rotvec">Rotation Vector (Rx, Ry, Rz)</option>
+                        <option value="euler">Euler Angles</option>
+                        <option value="quaternion">Quaternion (X, Y, Z, W)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="config-row" id="eulerSettings" style="display: none; background: #e9ecef; padding: 10px; border-radius: 4px;">
+                <div>
+                    <label>Euler Order</label>
+                    <select id="eulerOrder" onchange="updateOutputPreview()">
+                        <option value="XYZ">XYZ</option>
+                        <option value="XZY">XZY</option>
+                        <option value="YXZ">YXZ</option>
+                        <option value="YZX">YZX</option>
+                        <option value="ZXY">ZXY</option>
+                        <option value="ZYX">ZYX (Yaw-Pitch-Roll)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Angle Unit</label>
+                    <select id="eulerUnit" onchange="updateOutputPreview()">
+                        <option value="radians">Radians</option>
+                        <option value="degrees">Degrees</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="exportFile()" style="background-color: #28a745; margin-top: 5px;">Download Configuration File</button>
+            <textarea id="outputPoses" readonly placeholder="Generated poses will appear here..." style="margin-top: 15px;"></textarea>
+        </div>
+        
+        <div>
+            <h2>3D Workspace Visualization</h2>
+            <div id="threejs-container"></div>
+            
+            <div class="legend">
+                <strong>Visualization Legend:</strong><br>
+                <div style="margin-top: 8px;">
+                    <span class="legend-item"><span class="dot" style="background: blue; border-radius:0;"></span> Workspace Limits</span>
+                    <span class="legend-item"><span class="dot" style="background: red;"></span> Generated Pose</span>
+                    <span class="legend-item"><span style="color: #444; font-weight: bold;">RGB</span> Tool Axes</span>
+                </div>
+                <div style="border-top: 1px solid #ddd; padding-top: 8px; margin-top: 8px;">
+                    <strong>Taught Markers:</strong><br>
+                    <span class="legend-item"><span class="dot" style="background: orange;"></span> Top Axis</span>
+                    <span class="legend-item"><span class="dot" style="background: green;"></span> Side Mid A</span>
+                    <span class="legend-item"><span class="dot" style="background: darkgreen;"></span> Side Mid B</span>
+                    <span class="legend-item"><span class="dot" style="background: purple;"></span> Base Center</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- VECTOR MATH HELPERS ---
+    const _add = (a, b) => a.map((v, i) => v + b[i]);
+    const _sub = (a, b) => a.map((v, i) => v - b[i]);
+    const _scale = (a, s) => a.map(v => v * s);
+    const _dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+    const _cross = (a, b) => [ a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0] ];
+    const _norm = (a) => Math.sqrt(_dot(a, a));
+    const _lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+    // Orientation Conversions
+    function rv2quat(rv) {
+        const angle = _norm(rv);
+        const q = new THREE.Quaternion();
+        if (angle > 1e-9) {
+            const axis = new THREE.Vector3(rv[0]/angle, rv[1]/angle, rv[2]/angle);
+            q.setFromAxisAngle(axis, angle);
+        } else {
+            q.set(0,0,0,1);
+        }
+        return q;
+    }
+
+    function quat2euler(q, order, useDegrees) {
+        const euler = new THREE.Euler().setFromQuaternion(q, order);
+        const factor = useDegrees ? (180 / Math.PI) : 1;
+        return [euler.x * factor, euler.y * factor, euler.z * factor];
+    }
+
+    // Seeded Random 
+    function createSeededRNG(seed) {
+        return function() {
+            var t = seed += 0x6D2B79F5;
+            t = Math.imul(t ^ t >>> 15, t | 1);
+            t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        }
+    }
+
+    function _sample_volume_height_ratio(rng, min_height_ratio) {
+        return min_height_ratio + (1 - min_height_ratio) * Math.cbrt(rng());
+    }
+
+    function _sample_square_point(vertices, rng) {
+        let top = _lerp(vertices[0], vertices[1], rng());
+        let bottom = _lerp(vertices[3], vertices[2], rng());
+        return _lerp(top, bottom, rng());
+    }
+
+    function _rotate_around_tool_xyz(base_rot, tilt_x, tilt_y, wrist_rot) {
+        return [ base_rot[0] + tilt_x, base_rot[1] + tilt_y, base_rot[2] + wrist_rot ];
+    }
+
+    // --- CLASSES ---
+    class Pose {
+        constructor(translation, rotation_vector) {
+            this.translation = translation;
+            this.rotation_vector = rotation_vector;
+        }
+    }
+
+    class WorkspacePyramid {
+        constructor(apex, base_corner_a, base_corner_b, base_center_low) {
+            this.apex = apex;
+            this.base_corner_a = base_corner_a; 
+            this.base_corner_b = base_corner_b;
+            this.base_center_low = base_center_low;
+        }
+        static from_taught_markers(top_axis_quarter, side_edge_mid_a, side_edge_mid_b, base_center) {
+            const apex_translation = [0, 1, 2].map(i => ((4.0 * top_axis_quarter.translation[i]) - base_center.translation[i]) / 3.0);
+            const apex = new Pose(apex_translation, [...top_axis_quarter.rotation_vector]);
+            const base_corner_a = new Pose([0, 1, 2].map(i => (2.0 * side_edge_mid_a.translation[i]) - apex.translation[i]), [...side_edge_mid_a.rotation_vector]);
+            const base_corner_b = new Pose([0, 1, 2].map(i => (2.0 * side_edge_mid_b.translation[i]) - apex.translation[i]), [...side_edge_mid_b.rotation_vector]);
+            return new WorkspacePyramid(apex, base_corner_a, base_corner_b, new Pose([...base_center.translation], [...base_center.rotation_vector]));
+        }
+        
+        base_square_vertices() {
+            const center = this.base_center_low.translation;
+            const axis = _sub(center, this.apex.translation);
+            const axis_length = _norm(axis);
+            if (axis_length <= 1e-9) return [ this.base_corner_a.translation, this.base_corner_b.translation, this.base_corner_b.translation, this.base_corner_a.translation ];
+            
+            const axis_dir = axis.map(v => v / axis_length);
+            
+            // Vector from center to Corner A
+            let v_A = _sub(this.base_corner_a.translation, center);
+            
+            // Project v_A onto the base plane to ensure a flat base orthogonal to the axis
+            let u = _sub(v_A, _scale(axis_dir, _dot(v_A, axis_dir)));
+            
+            // If Corner A is degenerate/coincides with center, fallback to Corner B
+            if (_norm(u) <= 1e-9) {
+                let v_B = _sub(this.base_corner_b.translation, center);
+                u = _sub(v_B, _scale(axis_dir, _dot(v_B, axis_dir)));
+            }
+            
+            if (_norm(u) <= 1e-9) return [ this.base_corner_a.translation, this.base_corner_b.translation, this.base_corner_b.translation, this.base_corner_a.translation ];
+            
+            // Generate perpendicular vector on the base plane
+            let v = _cross(axis_dir, u);
+            // Ensure exact square by equating lengths
+            v = _scale(v, _norm(u) / _norm(v));
+            
+            return [
+                _add(center, u),
+                _add(center, v),
+                _sub(center, u),
+                _sub(center, v)
+            ];
+        }
+    }
+
+    class CalibrationSampler {
+        constructor(workspace, orientation, seed = 7, wrist_3_rotation_range_rad = 0.5, tilt_range_rad = 0.2, min_height_ratio = 0.1) {
+            this.workspace = workspace; this.orientation = orientation; this.seed = seed;
+            this.wrist_3_rotation_range_rad = wrist_3_rotation_range_rad;
+            this.tilt_range_rad = tilt_range_rad; this.min_height_ratio = min_height_ratio;
+        }
+        sample(count) {
+            const rng = createSeededRNG(this.seed);
+            const poses = [];
+            const base_vertices = this.workspace.base_square_vertices();
+            const randomUniform = (min, max) => min + rng() * (max - min);
+            const axis_vec = _sub(this.workspace.base_center_low.translation, this.workspace.apex.translation);
+            const axis_len = _norm(axis_vec);
+            const axis_dir = axis_len > 1e-9 ? _scale(axis_vec, 1 / axis_len) : [0, 0, 1];
+            const taq_height_ratio = 0.25;
+
+            for (let i = 0; i < count; i++) {
+                let h, base_point, xyz, axis_height_ratio;
+                let attempts = 0;
+                do {
+                    h = _sample_volume_height_ratio(rng, this.min_height_ratio);
+                    base_point = _sample_square_point(base_vertices, rng);
+                    xyz = _lerp(this.workspace.apex.translation, base_point, h);
+                    const to_point = _sub(xyz, this.workspace.apex.translation);
+                    axis_height_ratio = _dot(to_point, axis_dir) / axis_len;
+                    attempts++;
+                } while (axis_height_ratio < taq_height_ratio && attempts < 50);
+                
+                const wrist_rotation = randomUniform(-this.wrist_3_rotation_range_rad, this.wrist_3_rotation_range_rad);
+                const tilt_x = randomUniform(-this.tilt_range_rad, this.tilt_range_rad);
+                const tilt_y = randomUniform(-this.tilt_range_rad, this.tilt_range_rad);
+                const newRot = _rotate_around_tool_xyz(this.orientation, tilt_x, tilt_y, wrist_rotation);
+                poses.push(new Pose(xyz, newRot));
+            }
+            return poses;
+        }
+    }
+
+    // --- THREE.JS VISUALIZATION ---
+    let scene, camera, renderer, controls, activeVisuals = [];
+
+    function initThreeJS() {
+        const container = document.getElementById('threejs-container');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf0f0f0);
+        
+        // Force Z-axis Up
+        THREE.Object3D.DefaultUp.set(0, 0, 1);
+        
+        // Add Grid Helper (rotated to be on the XY plane instead of XZ plane)
+        const grid = new THREE.GridHelper(2, 20);
+        grid.rotation.x = Math.PI / 2;
+        scene.add(grid);
+        
+        // Add Axes Helper
+        scene.add(new THREE.AxesHelper(0.3));
+
+        camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 10);
+        // Position camera to look down from an angle (Z is now height)
+        camera.position.set(1.5, 1.5, 1.0);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        // Target near the center of the default Z-up workspace
+        controls.target.set(0.5, 0.0, 0.4);
+        controls.update();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        const animate = function () {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        };
+        animate();
+    }
+
+    function createMarkerSphere(pose, colorHex, size=0.03) {
+        const geom = new THREE.SphereGeometry(size, 16, 16);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const sphere = new THREE.Mesh(geom, mat);
+        sphere.position.set(...pose.translation);
+        return sphere;
+    }
+
+    function updateThreeJS(workspace, poses, inputMarkers) {
+        activeVisuals.forEach(v => scene.remove(v));
+        activeVisuals = [];
+
+        // 1. Draw Input Markers
+        const markerMeshes = [
+            createMarkerSphere(inputMarkers.taq, 0xffa500), // Orange
+            createMarkerSphere(inputMarkers.sea, 0x008000), // Green
+            createMarkerSphere(inputMarkers.seb, 0x006400), // DarkGreen
+            createMarkerSphere(inputMarkers.bc, 0x800080)   // Purple
+        ];
+        markerMeshes.forEach(m => { scene.add(m); activeVisuals.push(m); });
+
+        // 2. Draw Pyramid Limit
+        const apex = new THREE.Vector3(...workspace.apex.translation);
+        const baseVerts = workspace.base_square_vertices().map(v => new THREE.Vector3(...v));
+        const matPyramid = new THREE.LineBasicMaterial({ color: 0x0000ff, opacity: 0.3, transparent: true });
+        
+        baseVerts.forEach(v => {
+            const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([apex, v]), matPyramid);
+            scene.add(line); activeVisuals.push(line);
+        });
+
+        const baseLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...baseVerts, baseVerts[0]]), matPyramid);
+        scene.add(baseLine); activeVisuals.push(baseLine);
+
+        // 3. Draw Samples
+        const pointMat = new THREE.PointsMaterial({ color: 0xff0000, size: 0.02 });
+        poses.forEach(pose => {
+            const pos = new THREE.Vector3(...pose.translation);
+            const point = new THREE.Points(new THREE.BufferGeometry().setFromPoints([pos]), pointMat);
+            scene.add(point); activeVisuals.push(point);
+
+            const q = rv2quat(pose.rotation_vector);
+            const axisHelper = new THREE.AxesHelper(0.08);
+            axisHelper.position.copy(pos);
+            axisHelper.quaternion.copy(q);
+            
+            scene.add(axisHelper); activeVisuals.push(axisHelper);
+        });
+    }
+
+    // --- DOM / UI LOGIC ---
+    let generatedPoses = null;
+
+    function getPoseFromDOM(prefix) {
+        return new Pose(
+            [ parseFloat(document.getElementById(prefix+'_x').value), parseFloat(document.getElementById(prefix+'_y').value), parseFloat(document.getElementById(prefix+'_z').value) ],
+            [ 0, 3.14, 0 ] // Hardcoded default orientation since rotation fields were removed
+        );
+    }
+
+    function toggleEulerSettings() {
+        const orientFormat = document.getElementById('orientFormat').value;
+        document.getElementById('eulerSettings').style.display = (orientFormat === 'euler') ? 'grid' : 'none';
+        updateOutputPreview(); // auto-update preview on change
+    }
+
+    function getFormattedOrientation(pose) {
+        const orientType = document.getElementById('orientFormat').value;
+        const q = rv2quat(pose.rotation_vector);
+
+        if (orientType === 'quaternion') {
+            return [q.x, q.y, q.z, q.w];
+        } else if (orientType === 'euler') {
+            const order = document.getElementById('eulerOrder').value;
+            const useDegrees = document.getElementById('eulerUnit').value === 'degrees';
+            return quat2euler(q, order, useDegrees);
+        }
+        return pose.rotation_vector; // default rotvec
+    }
+
+    function generatePoses() {
+        try {
+            const markers = {
+                taq: getPoseFromDOM('taq'),
+                sea: getPoseFromDOM('sea'),
+                seb: getPoseFromDOM('seb'),
+                bc:  getPoseFromDOM('bc')
+            };
+
+            const count = parseInt(document.getElementById('sampleCount').value, 10);
+            const seed = parseInt(document.getElementById('seed').value, 10);
+
+            const workspace = WorkspacePyramid.from_taught_markers(markers.taq, markers.sea, markers.seb, markers.bc);
+            const sampler = new CalibrationSampler(workspace, workspace.apex.rotation_vector, seed);
+            
+            generatedPoses = sampler.sample(count);
+            
+            updateThreeJS(workspace, generatedPoses, markers);
+            updateOutputPreview();
+        } catch (error) {
+            console.error("Error generating poses:", error);
+        }
+    }
+
+    function updateOutputPreview() {
+        if (!generatedPoses) return;
+        const format = document.getElementById('exportFormat').value;
+        const orientType = document.getElementById('orientFormat').value;
+        const textOut = document.getElementById('outputPoses');
+
+        // Build orientation headers/keys
+        let orientKeys = ['Rx', 'Ry', 'Rz'];
+        if (orientType === 'quaternion') orientKeys = ['Qx', 'Qy', 'Qz', 'Qw'];
+        else if (orientType === 'euler') orientKeys = ['Ex', 'Ey', 'Ez'];
+
+        if (format === 'json') {
+            const outArr = generatedPoses.map(p => {
+                const oArr = getFormattedOrientation(p);
+                const orientObj = {};
+                orientKeys.forEach((k, i) => orientObj[k] = oArr[i]);
+                return { translation: p.translation, orientation: orientObj };
+            });
+            textOut.value = JSON.stringify(outArr, null, 2);
+        } 
+        else if (format === 'csv') {
+            let csv = `X,Y,Z,${orientKeys.join(',')}\n`;
+            generatedPoses.forEach(p => {
+                const oArr = getFormattedOrientation(p);
+                csv += [...p.translation, ...oArr].map(v => v.toFixed(6)).join(',') + "\n";
+            });
+            textOut.value = csv;
+        } 
+        else if (format === 'urscript') {
+            let urscript = "def get_calibration_poses():\n  return [\n";
+            generatedPoses.forEach((p, idx) => {
+                const oArr = getFormattedOrientation(p);
+                const nums = [...p.translation, ...oArr].map(v => v.toFixed(5)).join(', ');
+                urscript += `    p[${nums}]${idx < generatedPoses.length - 1 ? ',' : ''}\n`;
+            });
+            urscript += "  ]\nend";
+            textOut.value = urscript;
+        } 
+        else if (format === 'yaml') {
+            let yaml = "calibration_poses:\n";
+            generatedPoses.forEach(p => {
+                const oArr = getFormattedOrientation(p);
+                yaml += `  - position: [${p.translation.map(v => v.toFixed(5)).join(', ')}]\n`;
+                yaml += `    orientation: [${oArr.map(v => v.toFixed(5)).join(', ')}]\n`;
+            });
+            textOut.value = yaml;
+        }
+    }
+
+    function exportFile() {
+        if (!generatedPoses) return;
+        const format = document.getElementById('exportFormat').value;
+        const content = document.getElementById('outputPoses').value;
+        
+        let mime = "text/plain", ext = "txt";
+        if (format === 'json') { mime = "application/json"; ext = "json"; }
+        if (format === 'csv') { mime = "text/csv"; ext = "csv"; }
+        if (format === 'urscript') { mime = "text/plain"; ext = "script"; }
+        if (format === 'yaml') { mime = "text/yaml"; ext = "yaml"; }
+
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `calibration_poses.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // Initialize 
+    window.onload = () => {
+        initThreeJS();
+        
+        // Attach auto-resample listeners to all inputs and selects
+        const inputs = document.querySelectorAll('#app-container input, #app-container select');
+        inputs.forEach(input => {
+            input.addEventListener('input', generatePoses);
+            input.addEventListener('change', generatePoses);
+        });
+
+        generatePoses(); // Run once to populate default view
+    }
+</script>
+
+</body>
+</html>
