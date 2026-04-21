@@ -212,7 +212,7 @@ button {
 
 .md-typeset pre > code,
 .highlight pre {
-  background: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.0);
 }
 
 .highlight {
@@ -256,6 +256,286 @@ button {
 .md-typeset table:not([class]) th {
   background: rgba(255, 255, 255, 0.04);
   color: var(--xp-text);
+}
+
+.xp-calibration-tool {
+  margin: 1.5rem 0;
+}
+
+.xp-calibration-tool__shell {
+  background:
+    linear-gradient(145deg, rgba(25, 26, 27, 0.8), rgba(18, 19, 21, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--xp-radius);
+  box-shadow: var(--xp-shadow);
+  overflow: hidden;
+}
+
+.xp-calibration-tool__header {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.xp-calibration-tool__eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--xp-secondary);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.xp-calibration-tool__title {
+  margin: 0;
+  color: var(--xp-text);
+}
+
+.xp-calibration-tool__summary {
+  margin: 0.65rem 0 0;
+  max-width: 68ch;
+}
+
+.xp-calibration-tool__status {
+  margin: 1rem 1.25rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(105, 218, 255, 0.16);
+  border-radius: 999px;
+  color: var(--xp-primary);
+  font-size: 0.8rem;
+}
+
+.xp-calibration-tool__status[hidden] {
+  display: none;
+}
+
+.xp-calibration-tool__status[data-state="error"] {
+  border-color: rgba(255, 113, 108, 0.22);
+  color: var(--xp-danger);
+}
+
+.xp-calibration-tool__stack {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.xp-calibration-tool__section {
+  min-width: 0;
+  padding: 1.1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.xp-calibration-tool__section:first-child {
+  border-top: 0;
+}
+
+.xp-calibration-tool__section:last-child {
+  border-bottom: 0;
+}
+
+.xp-calibration-tool__section-header {
+  margin-bottom: 0.95rem;
+}
+
+.xp-calibration-tool__section h4 {
+  margin: 0 0 0.9rem;
+  color: var(--xp-primary);
+  font-size: 1rem;
+}
+
+.xp-calibration-tool__section-copy {
+  margin: 0;
+  color: var(--xp-text-dim);
+  max-width: 78ch;
+}
+
+.xp-calibration-tool__marker-panel,
+.xp-calibration-tool__legend,
+.xp-calibration-tool__euler-settings {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--xp-radius-sm);
+}
+
+.xp-calibration-tool__markers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.xp-calibration-tool__marker-panel {
+  padding: 0.9rem;
+}
+
+.xp-calibration-tool__marker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  color: var(--xp-text);
+  font-weight: 700;
+}
+
+.xp-calibration-tool__marker-desc {
+  margin-bottom: 0.7rem;
+  color: var(--xp-text-dim);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.xp-calibration-tool__xyz-grid,
+.xp-calibration-tool__config-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.xp-calibration-tool__config-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+.xp-calibration-tool label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--xp-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.xp-calibration-tool input[type="number"],
+.xp-calibration-tool select,
+.xp-calibration-tool textarea,
+.xp-calibration-tool button {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  font: inherit;
+}
+
+.xp-calibration-tool input[type="number"],
+.xp-calibration-tool select,
+.xp-calibration-tool textarea {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--xp-text);
+}
+
+.xp-calibration-tool textarea {
+  min-height: 14rem;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.xp-calibration-tool__euler-settings {
+  padding: 0.9rem;
+}
+
+.xp-calibration-tool__download {
+  margin-top: 0.1rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: linear-gradient(135deg, var(--xp-secondary), #13c67f);
+  color: #03120d;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.xp-calibration-tool__output {
+  margin-top: 0.85rem;
+}
+
+.xp-calibration-tool__viewport {
+  width: 100%;
+  min-height: 22rem;
+  max-height: 28rem;
+  border-radius: var(--xp-radius-sm);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top, rgba(105, 218, 255, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.xp-calibration-tool__legend {
+  margin-top: 0.85rem;
+  padding: 0.95rem;
+  color: var(--xp-text-dim);
+  font-size: 0.8rem;
+}
+
+.xp-calibration-tool__legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.xp-calibration-tool__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.xp-calibration-tool__legend-divider {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.xp-calibration-tool__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.xp-calibration-tool__axes-label {
+  color: var(--xp-text);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+@media screen and (max-width: 76.25em) {
+  .xp-calibration-tool__markers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .xp-calibration-tool__viewport {
+    min-height: 20rem;
+    max-height: 24rem;
+  }
+}
+
+@media screen and (max-width: 44em) {
+  .xp-calibration-tool__stack,
+  .xp-calibration-tool__header {
+    padding: 1rem;
+  }
+
+  .xp-calibration-tool__section {
+    padding: 0.9rem;
+  }
+
+  .xp-calibration-tool__status {
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+
+  .xp-calibration-tool__xyz-grid,
+  .xp-calibration-tool__config-row {
+    grid-template-columns: 1fr;
+  }
+
+  .xp-calibration-tool__viewport {
+    min-height: 16rem;
+    max-height: 20rem;
+  }
 }
 
 .md-typeset table:not([class]) tr:hover {
@@ -467,6 +747,83 @@ button {
 .md-header__topic,
 .md-ellipsis {
   color: var(--xp-text);
+}
+
+.socket-message {
+  --socket-accent: var(--xp-primary);
+  --socket-accent-soft: rgba(105, 218, 255, 0.14);
+  --socket-accent-line: rgba(105, 218, 255, 0.32);
+  margin: 1rem 0;
+}
+
+.socket-message__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.45rem;
+  color: var(--socket-accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.45rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.socket-message__title::before {
+  content: "→";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: var(--socket-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--socket-accent-line);
+  font-size: 0.65rem;
+}
+
+.socket-message__copy {
+  margin: 0.15rem 0 0.45rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.8rem;
+}
+
+.socket-message pre {
+  margin: 0 0 0.7rem;
+  overflow-x: auto;
+  border-radius: var(--xp-radius-sm);
+  background:
+    linear-gradient(145deg, rgba(25, 26, 27, 0.92), rgba(14, 15, 17, 0.9));
+  border: 1px solid var(--socket-accent-line);
+  box-shadow:
+    inset 4px 0 0 var(--socket-accent),
+    0 18px 36px rgba(0, 0, 0, 0.18);
+}
+
+.socket-message code {
+  display: block;
+  padding: 0;
+  color: #f7fbff;
+  background: transparent;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.socket-message--send {
+  --socket-accent: #b78cff;
+  --socket-accent-soft: rgba(183, 140, 255, 0.16);
+  --socket-accent-line: rgba(183, 140, 255, 0.34);
+}
+
+.socket-message--receive {
+  --socket-accent: #52e7b3;
+  --socket-accent-soft: rgba(82, 231, 179, 0.15);
+  --socket-accent-line: rgba(82, 231, 179, 0.3);
+}
+
+.socket-message--receive .socket-message__title::before {
+  content: "↩";
 }
 
 @media screen and (max-width: 76.1875em) {

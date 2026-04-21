@@ -1,6 +1,6 @@
 site_name: Docs
 site_description: Technical documentation for the xPerception platform.
-site_url: https://xperception-ai.github.io/xperception-docs/
+site_url: https://xperception-ai.github.io/
 
 docs_dir: docs
 site_dir: site
