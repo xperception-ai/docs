@@ -64,8 +64,8 @@ nav:
       - Initial installation: installer/install.md
       - Robot setup: installer/robot_setup.md
       - Self calibration: installer/self_calibration.md
-      - Skills:
-        - Overview: installer/skills/overview.md
-        - Pick: installer/skills/pick.md
-  - User:
-      - New object: user/object_insert.md
+#      - Skills:
+#         - Overview: installer/skills/overview.md
+#        - Pick: installer/skills/pick.md
+#  - User:
+#      - New object: user/object_insert.md
